@@ -32,6 +32,11 @@ describe('packaging', () => {
     expect(plugin.version).toBe(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version);
   });
 
+  it('keeps AGENTS.md the instruction file, with CLAUDE.md only importing it', () => {
+    expect(readFileSync(join(root, 'CLAUDE.md'), 'utf8').replace(/\r\n/g, '\n')).toBe('@AGENTS.md\n');
+    expect(existsSync(join(root, 'AGENTS.md'))).toBe(true);
+  });
+
   it('names the skill after its folder, with a description within the limit', () => {
     const md = readFileSync(join(skill, 'SKILL.md'), 'utf8');
     expect(md).toMatch(/^---\nname: chanmeng-svg-product-card\n/);

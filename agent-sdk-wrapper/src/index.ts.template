@@ -17,15 +17,19 @@ export interface AnimateOptions {
   onProgress?: (event: ProgressEvent) => void;
 }
 
+/** The svg-verifier's verdict. 'skipped' = nothing could be seen (no browser). */
+export type Verdict = 'pass' | 'tweak' | 'fail' | 'skipped';
+
 export type ProgressEvent =
   | { type: 'skillLoaded'; skill: string }
   | { type: 'outputWritten'; path: string; bytes: number }
-  | { type: 'verdict'; result: 'pass' | 'tweak' | 'fail'; summary: string }
+  | { type: 'verdict'; result: Verdict; summary: string }
   | { type: 'error'; message: string };
 
 export interface AnimateResult {
   outputPath: string;
-  verdict: 'pass' | 'tweak' | 'fail';
+  /** 'skipped' means no frames were seen: not verified, never treat it as 'pass'. */
+  verdict: Verdict;
   primitivesUsed: string[];
   /** Variant outputs when variants > 1. */
   variants?: Array<{ slug: string; path: string }>;

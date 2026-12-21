@@ -1,7 +1,7 @@
 # lib API Reference
 
 > Every public function in `lib/`, and the build-time scripts. This file is the
-> API reference; CLAUDE.md points here and does not repeat it. A new or changed
+> API reference; AGENTS.md points here and does not repeat it. A new or changed
 > public function gets its entry here in the same change. Primitives are added via
 > `/chanmeng-svg-add-primitive`; the data/orchestration modules (`palettes`,
 > `scene`, `easing`, `composer`) are edited directly.
@@ -507,9 +507,11 @@ Indent each non-empty line by `spaces` spaces (used internally by composer).
 
 ### `smilSplines`
 
-Same names where defined. SMIL `keySplines` format, e.g. `'0.42 0 0.58 1'`.
-Note: overshoot curves (`elastic` / `anticipate` / `bouncyCubic`) are CSS-only —
-their control points fall outside `[0,1]`, which is invalid for SMIL `keySplines`.
+`linear`, `easeInOut`, `smooth`, `snappy`. SMIL `keySplines` format, e.g.
+`'0.42 0 0.58 1'`. Every value is within `[0,1]` (a test checks it). The overshoot
+curves (`easeOutBack` / `bouncy` / `elastic` / `anticipate` / `bouncyCubic`) are
+CSS-only: their control points fall outside `[0,1]`, which is invalid for SMIL
+`keySplines`, so a browser ignores the whole animation.
 
 ---
 
@@ -644,7 +646,7 @@ Returns `{ defs, body }`. Used by: `film-strip`.
 | `capture-frames.mjs <file.svg> --at=1,3,5 [--out --width]` | Captures the SVG through `<img>` at each second on a light and a dark canvas, checks it decoded, and fails if the reduced-motion picture (loaded as a document) is still moving. |
 | `qa-loop.mjs <file.svg>` | Seeks the SVG's clock across one full loop. FAIL: the loop seam snaps. WARN: a nearly blank first frame, a hard cut, a dead stretch. Writes `output/frames/<slug>-sheet.png`, the loop in tiles. |
 | `doctor.mjs [--fix]` | Whether the kit can run here: opentype.js, playwright-core and a browser that starts (ffmpeg optional). `--fix` installs what it can. |
-| `history.mjs recent \| add \| verdict` | What the studio made and the owner's verdict on each, in `docs/history.jsonl`. |
+| `history.mjs recent \| add \| verdict` | What the studio made and the owner's verdict on each, in `docs/history.jsonl`. `add --verifier=pass\|tweak\|fail\|skipped` keeps the svg-verifier's verdict; `skipped` prints as "not verified". |
 | `kit/check-card.mjs <file.svg> [--max-kb]` | Static gate (no browser): does the card obey the sandbox GitHub renders `<img>` in. Lives only in `skills/chanmeng-svg-product-card/kit/`. |
 
 `film-stills`, `capture-frames`, `qa-loop` and `doctor` in `scripts/` are shims into the

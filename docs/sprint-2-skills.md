@@ -156,7 +156,7 @@ allowed-tools: Read, Write, Edit, Bash(npm test*)
 - Failing to use it = no primitive
 
 ## Step 4 — Document
-- Add an entry to `docs/lib-api.md` (signature + 1-line example); CLAUDE.md does not list the API
+- Add an entry to `docs/lib-api.md` (signature + 1-line example); AGENTS.md does not list the API
 
 ## Step 5 — Test
 - Run `npm test` — must pass

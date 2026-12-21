@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { entry, setVerdict, format } from '../../scripts/history.mjs';
+import { entry, setVerdict, format, VERIFIER_VERDICTS } from '../../scripts/history.mjs';
 
 const ok = { slug: 'orbit-badge', type: 'badge', signature: 'the dot draws its own ring, then the ring locks', primitives: 'createOrbit, createPulse', loop: '6' };
 
@@ -22,6 +22,17 @@ describe('history', () => {
     expect(() => setVerdict(entries, 'orbit-badge', 'reject', ' ')).toThrow(/reason/);
     expect(() => setVerdict(entries, 'nope', 'keep', 'fine')).toThrow(/no entry/);
     expect(() => setVerdict(entries, 'orbit-badge', 'meh', 'fine')).toThrow(/keep, tweak, reject/);
+  });
+
+  it('keeps the verifier verdict, and never shows skipped as a pass', () => {
+    expect(VERIFIER_VERDICTS).toEqual(['pass', 'tweak', 'fail', 'skipped']);
+    const skipped = entry({ ...ok, verifier: 'skipped' }, '2026-12-22');
+    expect(skipped.verifier).toBe('skipped');
+    expect(format(skipped)).toMatch(/not verified/);
+    expect(format(skipped)).not.toMatch(/pass/i);
+    expect(format(entry({ ...ok, verifier: 'pass' }, '2026-12-22'))).toMatch(/verifier: pass/);
+    expect(entry(ok, '2026-12-22').verifier).toBe('');
+    expect(() => entry({ ...ok, verifier: 'verified' })).toThrow(/--verifier/);
   });
 
   it('prints a verdict next to the move it judged', () => {

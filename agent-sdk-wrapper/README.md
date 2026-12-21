@@ -26,7 +26,7 @@ const result = await animateSVG({
 });
 
 console.log(result.outputPath);   // './my-app/public/svgs/bouncing-orange-mascot.svg'
-console.log(result.verdict);      // 'pass'
+console.log(result.verdict);      // 'pass' | 'tweak' | 'fail' | 'skipped' ('skipped' = not verified)
 console.log(result.primitivesUsed);
 ```
 
