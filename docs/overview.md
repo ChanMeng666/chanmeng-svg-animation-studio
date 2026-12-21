@@ -95,7 +95,8 @@ Requirements: Node ≥ 18, npm. Tested on Windows 11 + macOS.
 
 ```
 chanmeng-svg-animation-studio/
-├─ CLAUDE.md                Always-loaded context for Claude Code sessions
+├─ AGENTS.md                Always-loaded rules for any coding agent
+├─ CLAUDE.md                `@AGENTS.md`: Claude Code reads the same file
 ├─ CHANGELOG.md             Version history (Keep a Changelog format)
 ├─ lib/                     Deterministic code — the single source of truth
 │  ├─ composer.js              composeSVG() — only allowed way to assemble <svg>
@@ -210,7 +211,7 @@ Six engineering disciplines, enforced by skill design and documented in
 3. **Changing a primitive signature requires snapshot resync** — `npm test` is non-negotiable
 4. **Deleting a primitive requires zero callers** — grep first, delete second
 5. **New skills go through the `skill-creator` skill** — hand-written descriptions undertrigger
-6. **CLAUDE.md points; `docs/` explains** — CLAUDE.md holds rules and the facts the code does not show; the API lives in `docs/lib-api.md`
+6. **AGENTS.md points; `docs/` explains** — AGENTS.md holds rules and the facts the code does not show; the API lives in `docs/lib-api.md`
 
 ---
 

@@ -56,6 +56,11 @@ profile on 2026-10-07, light and dark:
 | `@media (prefers-reduced-motion: reduce)` | |
 | Files of at least 619 KB (the largest card is now 313 KB) | |
 
+SMIL (`<animate>`) runs inside `<img>` as well, but a `prefers-reduced-motion` rule
+cannot stop it, so the kit does not use it and `check-card` warns on it. An inline
+`<svg>` written into the Markdown itself is stripped by GitHub: a card is always a
+file referenced with `<img>`.
+
 Three consequences shape everything below: text must be outlines, pictures must be
 inlined, and every moving thing must be a CSS animation with its timing written
 into the file.

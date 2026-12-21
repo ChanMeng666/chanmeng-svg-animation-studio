@@ -1,6 +1,6 @@
 {
   "name": "chanmeng-svg-animation-studio",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Composable SVG animation primitives driven by Claude Code",
   "scripts": {

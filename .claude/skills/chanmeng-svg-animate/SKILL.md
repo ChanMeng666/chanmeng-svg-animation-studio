@@ -202,7 +202,11 @@ Invoke `/chanmeng-svg-verify <slug>` — it runs in an isolated subagent context
 the SVG in chrome-devtools MCP (or captures frames with Playwright), scores against
 the 5-point rubric, and returns a short verdict block. The screenshots and console
 messages stay in the subagent's context so this main thread doesn't drown in image
-data.
+data. An agent without skills or subagents reads
+`.claude/skills/chanmeng-svg-verify/SKILL.md` and `.claude/agents/svg-verifier.md`
+and follows them itself.
+
+The verdict is `pass`, `tweak`, `fail` or `skipped`. Only `pass` means verified.
 
 ## Step 7 — Iterate or finalize
 
@@ -211,20 +215,23 @@ stagger), re-render, re-verify. Cap at 3 rounds before pausing to ask the
 user. If `fail`: probably a structural issue — re-read the source primitives
 and reconsider composition rather than tweaking magnitudes.
 
-If `skipped`: nothing was looked at (no browser here). Do not call it verified: say
-so in the report and suggest `node scripts/doctor.mjs`.
+If `skipped`: nothing was looked at (no browser here). Do not call it verified, and
+do not grade it yourself from the code instead. Record the piece with
+`--verifier=skipped` (history prints it as "not verified"), say "not verified" in the
+report, and suggest `node scripts/doctor.mjs`.
 
 If `pass`: record the piece, then report.
 
 ```bash
-node scripts/history.mjs add --slug=<slug> --type=<mascot|logo|badge|loader|cover|banner|card|background|icon|other>   --signature="<the signature move, one sentence>" --arc=<build|loop|reveal|...>   --primitives=<createX,createY> --palette=<name> --loop=<seconds> --qa="<qa-loop summary>"
+node scripts/history.mjs add --slug=<slug> --type=<mascot|logo|badge|loader|cover|banner|card|background|icon|other>   --signature="<the signature move, one sentence>" --arc=<build|loop|reveal|...>   --primitives=<createX,createY> --palette=<name> --loop=<seconds> --qa="<qa-loop summary>" --verifier=<pass|skipped>
 ```
 
 Report to the user with:
 
 - Path: `output/<slug>.svg`
 - The signature move, and primitives used: `motion.foo`, `shapes.bar`, ...
-- The verdict's one-line summary, and any `qa-loop` WARN you kept, with why
+- The verdict's one-line summary (for `skipped`: "not verified", and why), and any
+  `qa-loop` WARN you kept, with why
 - What can only be judged by watching it play
 - (Optional) Whether to run `/chanmeng-svg-export <slug>` to optimize and ship.
 

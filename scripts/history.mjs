@@ -5,7 +5,7 @@
 //
 //   node scripts/history.mjs recent [n]
 //   node scripts/history.mjs add --slug=orbit-badge --type=badge --signature="the dot draws its own ring, then the ring locks" \
-//        [--arc=build] [--primitives=createOrbit,createPulse] [--palette=caldera] [--loop=6] [--qa="PASS; first frame WARN"]
+//        [--arc=build] [--primitives=createOrbit,createPulse] [--palette=caldera] [--loop=6] [--qa="PASS; first frame WARN"] [--verifier=pass|tweak|fail|skipped]
 //   node scripts/history.mjs verdict <slug> <keep|tweak|reject> "<why, in the user's words>"
 //
 // --file=<path> writes somewhere else (tests use it). Exit codes: 0 ok, 2 usage.
@@ -15,6 +15,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const TYPES = ["mascot", "logo", "badge", "loader", "cover", "banner", "card", "background", "icon", "other"];
 export const VERDICTS = ["keep", "tweak", "reject"];
+// The svg-verifier's verdict, not the user's. "skipped" means no frames were seen: not verified.
+export const VERIFIER_VERDICTS = ["pass", "tweak", "fail", "skipped"];
 const DEFAULT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "docs", "history.jsonl");
 
 export function read(file) {
@@ -34,6 +36,7 @@ export function entry(fields, today = new Date().toISOString().slice(0, 10)) {
   if (!slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) throw new Error(`--slug must be a kebab-case slug, got "${slug ?? ""}"`);
   if (!TYPES.includes(type)) throw new Error(`--type must be one of ${TYPES.join(", ")}, got "${type ?? ""}"`);
   if (!signature || signature.split(/\s+/).length < 4) throw new Error("--signature is the one move this piece is remembered by, in a sentence; a word or two is not one");
+  if (fields.verifier && !VERIFIER_VERDICTS.includes(fields.verifier)) throw new Error(`--verifier must be one of ${VERIFIER_VERDICTS.join(", ")}, got "${fields.verifier}"`);
   return {
     date: today,
     slug,
@@ -44,6 +47,7 @@ export function entry(fields, today = new Date().toISOString().slice(0, 10)) {
     palette: fields.palette ?? "",
     loop: fields.loop ? Number(fields.loop) : null,
     qa: fields.qa ?? "",
+    verifier: fields.verifier ?? "",
     verdict: "",
     why: "",
   };
@@ -60,9 +64,15 @@ export function setVerdict(entries, slug, verdict, why) {
   return next;
 }
 
+export function verifiedLabel(e) {
+  if (e.verifier === "skipped") return "not verified (verifier skipped: nothing was seen)";
+  return e.verifier ? `verifier: ${e.verifier}` : "";
+}
+
 export function format(e) {
+  const checked = verifiedLabel(e);
   const tail = e.verdict ? `  → ${e.verdict.toUpperCase()}: ${e.why}` : "  → no verdict yet";
-  return `${e.date}  ${e.slug} (${e.type}${e.arc ? `, ${e.arc}` : ""}${e.loop ? `, ${e.loop}s` : ""})\n    ${e.signature}${e.primitives.length ? `\n    uses ${e.primitives.join(", ")}` : ""}\n  ${tail}`;
+  return `${e.date}  ${e.slug} (${e.type}${e.arc ? `, ${e.arc}` : ""}${e.loop ? `, ${e.loop}s` : ""})\n    ${e.signature}${e.primitives.length ? `\n    uses ${e.primitives.join(", ")}` : ""}${checked ? `\n    ${checked}` : ""}\n  ${tail}`;
 }
 
 function main(argv) {

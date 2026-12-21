@@ -5,7 +5,25 @@ Versioning: [SemVer](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-22
+
+### Theme: any agent can work here, and "not verified" is never a pass
+
+### Added
+- `AGENTS.md` is the instruction file, for any coding agent; `CLAUDE.md` only imports
+  it (`@AGENTS.md`). It says which parts are Claude Code mechanisms (skills under
+  `.claude/skills/`, subagents under `.claude/agents/` with their `model:` and
+  `tools:`, MCP browser tools, plugin manifests) and what an agent without them does:
+  read the `SKILL.md` or agent file and follow it, capture frames with Playwright.
+- `scripts/history.mjs add --verifier=pass|tweak|fail|skipped` keeps the
+  svg-verifier's verdict beside the piece; `skipped` prints as "not verified".
+
 ### Changed
+- `VERDICT: skipped` is part of the verifier's output contract in the agent, the
+  verify skill, the animate skill, `docs/sprint-3-subagents.md` and the Agent SDK
+  template's `Verdict` type. Every consumer reports it as "not verified" and never
+  records it as a pass, and an agent with no browser or shell tools returns
+  `skipped` instead of grading from the code.
 - `CLAUDE.md` holds only rules with their reasons and the facts the code does not
   show (13.1 KB → 3.4 KB). The directory map and the lib API index are gone: the
   source files are the map, and `docs/lib-api.md` is the API reference. A new
@@ -25,6 +43,16 @@ Versioning: [SemVer](https://semver.org/spec/v2.0.0.html).
   category and its `{ defs, body }` shape, and neither edits CLAUDE.md any more.
 - `svg-explorer` names variant files in camelCase, as every preset is. The animate
   skill no longer claims the product-card trigger phrase, and handles `skipped`.
+
+### Fixed
+- The product-card skill said SMIL does not run on GitHub. It does: an SVG shown
+  through `<img>` (how GitHub serves a README image, via its camo proxy) runs CSS and
+  SMIL animation but no script or interaction; an inline `<svg>` in the Markdown is
+  stripped. The skill, its field guide and `docs/embedding-animated-svg.md` now say
+  so; the kit still animates with CSS only, because reduced motion cannot stop SMIL.
+- `smilSplines.easeOutBack` (`0.34 1.56 0.64 1`) is gone: SMIL `keySplines` values
+  must lie in `[0,1]`, so an animation using it would have been ignored. The CSS
+  `cssEasing.easeOutBack` stays. A test checks every SMIL spline is in range.
 
 ## [0.3.0] - 2026-11-27
 

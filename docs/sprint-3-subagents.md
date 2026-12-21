@@ -76,6 +76,10 @@ Strengths:
 - <one line per strength worth keeping>
 ```
 
+`skipped` means no frames could be captured (no browser, or an agent with no
+browser or shell tools): the piece is **not verified**. Callers report it that way
+and never record it as `pass`; the verifier never guesses a grade instead.
+
 **Body** outline:
 1. Ensure `npm run dev` is running on port 3030 (check, start if not)
 2. Open `http://localhost:3030/api/svg?preset=<slug>` via MCP

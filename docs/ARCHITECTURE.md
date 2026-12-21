@@ -19,7 +19,7 @@ does best, and let the layers compose:
 ├─────────────────────────────────────────────────────────────┤
 │  Layer 3 ▸ Skills (/chanmeng-svg-animate, /chanmeng-svg-add-primitive, ...)    │
 ├─────────────────────────────────────────────────────────────┤
-│  Layer 2 ▸ CLAUDE.md ← rules + facts the code doesn't show   │
+│  Layer 2 ▸ AGENTS.md ← rules + facts the code doesn't show   │
 ├─────────────────────────────────────────────────────────────┤
 │  Layer 1 ▸ lib/ ← deterministic code, single source of truth │
 └─────────────────────────────────────────────────────────────┘
@@ -32,7 +32,7 @@ that knows how to handle it, and ascends with a finished `.svg`.
 
 | Tool | What it is | Best at | Bad at |
 |---|---|---|---|
-| **CLAUDE.md** | Always-loaded facts | Rules with their reasons, facts the code does not show | Code maps, API lists, procedures (the code and `docs/` already hold them) |
+| **AGENTS.md** (`CLAUDE.md` imports it) | Always-loaded facts, for any agent | Rules with their reasons, facts the code does not show | Code maps, API lists, procedures (the code and `docs/` already hold them) |
 | **Skill** | On-demand "recipe" knowledge pack | Single-task procedures, domain knowledge, template index | Long pipelines, parallel scheduling |
 | **Subagent** | Isolated-context worker | Verbose output, restricted tools, parallelizable variants | Main-conversation knowledge |
 | **Dynamic Workflows** (Opus 4.8+) | Orchestration scripts; auto-decomposes into 100+ parallel subagents | Complex multi-asset jobs, automatic validation | Single small animations (cost!) |
@@ -50,7 +50,7 @@ that knows how to handle it, and ascends with a finished `.svg`.
 - **Context-polluting subtasks → subagents.** Visual verification (screenshots,
   GIFs, console logs are heavy). Parallel exploration of 3 variants (each
   emits a full SVG). Both belong out of the main thread.
-- **Stable facts → CLAUDE.md.** The rules and why, and what the code cannot
+- **Stable facts → AGENTS.md.** The rules and why, and what the code cannot
   tell a reader. Tiny, always loaded.
 
 This split is what enables **"build once, use many times"**: each layer can
@@ -76,9 +76,9 @@ Skills, subagents, and (someday) Agent SDK callers all reach the SVG world
 *only* through `lib/`. They never template-literal their own SVG. This is what
 makes `lib/` upgradeable without coordinated rewrites elsewhere.
 
-### 3. CLAUDE.md points; `docs/` explains
+### 3. AGENTS.md points; `docs/` explains
 
-CLAUDE.md holds rules and the facts the code does not show, and points to
+AGENTS.md holds rules and the facts the code does not show, and points to
 `docs/lib-api.md` for the API. It does not list functions: the source files are
 the index, and a list kept in two places drifts. This keeps the always-loaded
 context cheap while the detail stays available on demand.
@@ -103,7 +103,7 @@ upgrade path to a folder-per-preset is straightforward.
 
 ```
 user prompt
-  → CLAUDE.md (always loaded) tells Claude there's a /chanmeng-svg-animate skill
+  → AGENTS.md (always loaded; CLAUDE.md imports it) points the agent to the chanmeng-svg-animate skill
   → /chanmeng-svg-animate loads its references (animation-principles.md, lib-api.md)
   → composes from lib/primitives + lib/composer
   → writes output/bouncing-logo.svg

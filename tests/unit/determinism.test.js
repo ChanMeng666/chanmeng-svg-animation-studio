@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import presets from '../../lib/presets/index.js';
 
-// Guards the invariant from CLAUDE.md Critical Rule 3 / docs/extension-protocol.md
+// Guards the invariant from AGENTS.md / docs/extension-protocol.md
 // rule 3 / issue #1: every preset's compose() MUST call motion.resetIdCounter()
 // as its first line, so generated class names are deterministic across renders.
 // Without it, the byte-stable snapshot contract silently breaks on the SECOND

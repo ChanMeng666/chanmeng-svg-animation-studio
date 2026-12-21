@@ -151,7 +151,8 @@ and is playing. Only the real host proves it.
 | Symptom | Cause |
 |---|---|
 | Blank or wrong text on GitHub | Live `<text>`. Use `glyphs.text`, or `outlineTextElements` for embedded SVG |
-| Static on GitHub, moves locally | Script or SMIL. Everything moves through CSS keyframes |
+| Static on GitHub, moves locally | Script. `<img>` runs CSS and SMIL animation but no script or interaction. Move everything with CSS keyframes: reduced motion can stop them, not SMIL |
+| Missing on GitHub, shows locally | Inline `<svg>` in the Markdown, which GitHub strips. Reference the file with `<img>` |
 | Blank first seconds | A positive delay. Use `tl.shift(start)`, which never waits |
 | Typing cover shows over a neighbour | Clip the row to its container |
 | Reduced-motion still is empty | Elements authored in their start state. Author the finished frame |

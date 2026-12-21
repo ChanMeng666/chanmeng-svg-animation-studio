@@ -42,7 +42,7 @@ Read the whole category file first and match it. The conventions that matter mos
 - `lib/primitives/<category>.js`: this one function and its export.
 - The consuming preset, and `lib/presets/index.js` if the preset is new.
 - `tests/snapshot/` through `npm run snapshot:update`, only for a change you meant.
-- `docs/lib-api.md`: the new entry. CLAUDE.md does not list the API, so it needs no
+- `docs/lib-api.md`: the new entry. AGENTS.md does not list the API, so it needs no
   edit.
 
 Leave everything else alone; if the work needs more, ask the parent.

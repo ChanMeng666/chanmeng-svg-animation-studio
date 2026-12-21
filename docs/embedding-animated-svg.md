@@ -25,6 +25,11 @@ the gotchas that bit us building the `chan-cover` preset.
 The last three rows, and files up to 619 KB, were confirmed on a live GitHub profile
 (light and dark) on 2026-10-07.
 
+GitHub shows an SVG only as an image: a README's `<img>` or `![](…)` is served
+through its camo proxy, and an inline `<svg>` written into the Markdown is stripped.
+So on GitHub the right-hand column is the one that counts: CSS and SMIL animation
+run, script and hover or click interaction do not.
+
 **Takeaway:** animate with CSS `@keyframes` (the studio's default) and keep the
 file self-contained. Never depend on JS or external resources.
 

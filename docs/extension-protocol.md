@@ -57,17 +57,17 @@ walks through this conversationally.
 **How to apply**: When you find yourself wanting to create
 `.claude/skills/<new-name>/SKILL.md`, run `/skill-creator` first.
 
-## Rule 6 — CLAUDE.md points; detail goes in docs/
+## Rule 6 — AGENTS.md points; detail goes in docs/
 
-**Why**: CLAUDE.md is in context for every session, every turn. Every line
+**Why**: AGENTS.md (which `CLAUDE.md` imports) is in context for every session, every turn. Every line
 recurs as a token cost. Detail belongs where it loads on demand.
 
 **How to apply**:
 - New primitive (name, signature, params, example) → `docs/lib-api.md`, not
-  CLAUDE.md: the source files are the index
+  AGENTS.md: the source files are the index
 - New design rationale → `docs/ARCHITECTURE.md` or `docs/research-findings.md`
 - New skill design → `docs/sprint-2-skills.md`
-- CLAUDE.md holds only rules (with their reasons) and facts the code does
+- AGENTS.md holds only rules (with their reasons) and facts the code does
   not show.
 
 ## How to know if the protocol is working

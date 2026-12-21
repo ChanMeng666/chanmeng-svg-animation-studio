@@ -18,7 +18,13 @@ metadata:
 ---
 
 Verify the preset `$ARGUMENTS` and return the verdict block, scored with the rubric
-your agent definition gives. The calling thread sees only that block.
+your agent definition gives (`.claude/agents/svg-verifier.md`). The calling thread
+sees only that block. In Claude Code this runs as the `svg-verifier` subagent; any
+other agent reads that file and this one and follows them in its own context.
+`$ARGUMENTS` is the preset slug.
+
+The verdict is one of `pass`, `tweak`, `fail` or `skipped`. `skipped` means nothing
+was seen, so the piece is **not verified**; it is never a pass.
 
 If `$ARGUMENTS` is empty, return `VERDICT: fail` with
 `Usage: /chanmeng-svg-verify <preset-slug>`.
@@ -45,7 +51,8 @@ Playwright and grade the PNGs as usual:
 node scripts/capture-frames.mjs output/$ARGUMENTS.svg --at=0.4,1.2,2,3,4 --out=output/frames
 ```
 
-If that cannot start a browser either (exit 3), the verdict is `skipped`.
+If that cannot start a browser either (exit 3), or you cannot run a shell or a
+browser at all, the verdict is `skipped`. Do not grade from the source instead.
 
 ## 2. Measure the whole loop
 
