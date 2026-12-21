@@ -2,12 +2,13 @@
 name: chanmeng-svg-verify
 description: |
   Visually verify a rendered SVG animation by opening it in chrome-devtools
-  MCP, capturing keyframes, and scoring against the 5-point quality rubric.
+  MCP (or capturing frames with Playwright when MCP is missing), and scoring it
+  against the 5-point quality rubric.
   Invoke this immediately after `/chanmeng-svg-animate` writes an output, or whenever
   the user asks "is this animation good?", "how does it look?", "verify the
-  motion", or "check the SVG visually". Always run before declaring an
-  animation complete. Returns a ≤100-word verdict and never leaks screenshots
-  into the calling thread.
+  motion", or "check the SVG visually". Run before declaring an animation
+  complete. Returns a short verdict block and keeps screenshots out of the
+  calling thread.
 context: fork
 agent: svg-verifier
 allowed-tools: Read, Bash(npm run dev*), Bash(npm run render*), Bash(curl*), Bash(node scripts/*), mcp__chrome-devtools__*
@@ -16,231 +17,81 @@ metadata:
   internal: true
 ---
 
-You verify a generated SVG. You run in an isolated subagent context. The
-main thread does NOT see your screenshots or browser logs — only your final
-verdict. Keep that verdict ≤ 100 words. Brevity is the contract.
+Verify the preset `$ARGUMENTS` and return the verdict block, scored with the rubric
+your agent definition gives. The calling thread sees only that block.
 
-## What was passed in
+If `$ARGUMENTS` is empty, return `VERDICT: fail` with
+`Usage: /chanmeng-svg-verify <preset-slug>`.
 
-`$ARGUMENTS` is the preset slug (e.g., `claude-jumping`, or `my-new-mascot`).
-If it's empty, return:
+## 1. Get frames
 
-> VERDICT: fail
-> No slug provided. Usage: `/chanmeng-svg-verify <preset-slug>`.
+**With chrome-devtools MCP** (probe with `mcp__chrome-devtools__list_pages`):
 
-## Workflow
+- Make sure the preview server answers:
+  `curl -s -o /dev/null -w '%{http_code}' http://localhost:3030/api/presets`.
+  If not 200, start `npm run dev` in the background and wait up to 30 s for "Ready".
+  If it never comes up, that is a `fail`.
+- Open `http://localhost:3030/api/svg?preset=$ARGUMENTS` with
+  `mcp__chrome-devtools__new_page`. A non-2xx status or an error on the page is a
+  `fail` with the one-line cause.
+- Take five screenshots spread across the longest animation duration in the inline
+  `<style>` (about 0.1 s apart for a 0.5 s loop), without `filePath`.
 
-### 1. Ensure preview server is up
-
-Check if `http://localhost:3030/api/presets` responds:
-
-```bash
-curl -s -o /dev/null -w '%{http_code}' http://localhost:3030/api/presets
-```
-
-If not `200`, start it in the background:
-
-```bash
-npm run dev &
-```
-
-Wait for "Ready" in the log (poll the log file with `until grep -q "Ready"`).
-If it doesn't come up in 30 s, return:
-
-> VERDICT: fail
-> Could not start preview server. Check the npm run dev output.
-
-### 2. Open the preset in Chrome
-
-Use `mcp__chrome-devtools__new_page` to open
-`http://localhost:3030/api/svg?preset=$ARGUMENTS`. The page renders the SVG
-inline with the CSS animations running.
-
-If the response is non-2xx or the rendered page shows an error message,
-return:
-
-> VERDICT: fail
-> /api/svg returned <status> or compose() threw: <one line>.
-
-### 2b. If the SVG is for embedding (README / GitHub / `<img>`), ALSO verify in `<img>` mode
-
-The `/api/svg` page renders the SVG **inline**, which is permissive: external
-fonts load, scripts run, every CSS feature works. But the common destination —
-a GitHub README or social card — embeds the file as `<img src="...svg">`, a
-**restricted image document** that behaves differently. Inline-only verification
-gives false passes. When the target is an embed, verify there too:
-
-- Write a tiny same-origin host page next to the SVG and open it:
-  `<body><img src="<slug>.svg" width="..."></body>` (a `file://` HTML file
-  referencing the SVG by relative path — do NOT use `setContent` with a
-  `file://` src; the browser blocks that cross-origin and you'll see a broken
-  image that is a test artifact, not a real failure).
-- Confirm the image actually decoded: `img.naturalWidth > 0`.
-- Capture frames here too and check specifically for the `<img>`-only failures:
-  - **Text renders in the wrong font** → external fonts don't load in `<img>`
-    mode. The fix is to OUTLINE text to paths at build time (see
-    `docs/embedding-animated-svg.md`), not to rely on `font-family`.
-  - **Nothing moves** → the animation depends on JS (stripped in `<img>`) instead
-    of CSS `@keyframes` / SMIL (both of which DO run in `<img>` mode).
-- For a one-shot reveal, reload before each timed screenshot so the animation
-  restarts at t=0 (a reused page may have already settled).
-
-Flag any inline-vs-`<img>` divergence in your verdict — it's the single most
-common reason a "verified" animation looks broken once embedded.
-
-### 2c. If the SVG runs on a timeline (a product card, a multi-scene piece)
-
-Five frames a tenth of a second apart cannot judge a 40-second piece. Capture it
-in time instead, with the script rather than by hand:
+**Without MCP** (tools absent, or the probe errors): render with
+`npm run render $ARGUMENTS` if `output/$ARGUMENTS.svg` is missing, then capture with
+Playwright and grade the PNGs as usual:
 
 ```bash
-node scripts/capture-frames.mjs output/$ARGUMENTS.svg --at=<one time inside each scene, and the last second>
+node scripts/capture-frames.mjs output/$ARGUMENTS.svg --at=0.4,1.2,2,3,4 --out=output/frames
 ```
 
-It writes one PNG per time on a light and a dark canvas, confirms the image
-decoded, and exits non-zero if the reduced-motion picture is still moving (it
-loads the SVG as a document for that, because emulation does not reach `<img>`).
-Read the PNGs. Check, per scene: is the caption readable, is anything clipped or
-overlapping, does a cover or a pan run past its container, is the reduced-motion
-still a complete picture that someone would choose. Score against
-`skills/chanmeng-svg-product-card/references/field-guide.md` § 7 as well as the rubric below.
+If that cannot start a browser either (exit 3), the verdict is `skipped`.
 
-### 2d. Measure the whole loop first
-
-Before judging by eye, let the numbers and one sheet cover the whole loop:
+## 2. Measure the whole loop
 
 ```bash
 node scripts/qa-loop.mjs output/$ARGUMENTS.svg
 ```
 
-It seeks the SVG's clock across one full loop. A `FAIL loop seam` (the last frame
-snaps back to the first) is a rubric point 2 fail ("no jarring snaps"): report it.
-`WARN` lines (nearly blank first frame, hard cut, dead stretch) are often on purpose;
-mention one in Issues only if the frames show it hurts. Then read
-`output/frames/$ARGUMENTS-sheet.png`: the loop in tiles, the last tile the start
-again. It shows rhythm and the seam that five frames 0.1 s apart cannot. Exit 3
-means no browser: carry on with the MCP frames.
+Five frames cannot see a loop's seam or rhythm; this seeks the SVG's own clock
+across one loop. `FAIL loop seam` (the last frame snaps back to the first) fails
+rubric point 2. `WARN` lines (nearly blank first frame, hard cut, dead stretch) are
+often on purpose: raise one only if the frames show it hurts. Read
+`output/frames/$ARGUMENTS-sheet.png`, the loop in tiles whose last tile is the start
+again. Exit 3 means no browser: go on with the MCP frames and say nothing about the
+seam.
 
-### 3. Capture 5 keyframes
+## 3. If it will be embedded (README, GitHub, any `<img>`)
 
-Animation is running in real time. Take screenshots in quick succession
-(roughly 0.1 s apart). For a 0.5 s loop, this gives you 5 spread frames; for
-slower loops, increase the interval proportionally to the longest animation
-duration in the preset.
+The `/api/svg` page renders the SVG inline, where external fonts load, scripts run
+and every CSS feature works. Inside `<img>` none of that holds, so an inline-only
+check gives false passes. Also check it as an image:
 
-Use `mcp__chrome-devtools__take_screenshot` without `filePath` so the image
-returns inline to your subagent context. You will not save them — they exist
-only for your judgment.
+- Open a small same-origin host page next to the SVG:
+  `<body><img src="<slug>.svg" width="..."></body>` as a `file://` HTML file. A
+  `setContent` page with a `file://` src is blocked cross-origin and shows a broken
+  image that is a test artifact, not a failure.
+- Confirm `img.naturalWidth > 0`.
+- Look for the `<img>`-only failures: text in the wrong font (external fonts do not
+  load; outline text at build time, `docs/embedding-animated-svg.md`), and nothing
+  moving (the motion depends on script; CSS `@keyframes` and SMIL both run in `<img>`).
+- For a one-shot reveal, reload before each timed screenshot so it restarts at t=0.
 
-### 4. Score against the 5-point rubric
+Report any inline-versus-`<img>` difference: it is the most common reason a verified
+animation looks broken once embedded.
 
-For each point, decide pass / tweak / fail. The rubric is the one from
-`docs/animation-principles.md`:
+## 4. If it runs on a timeline (a product card, a multi-scene piece)
 
-1. **Motion feels connected** — primary + secondary actions tell one story.
-2. **Timing feels natural** — easing applied, no jarring snaps.
-3. **Quality cues are appropriate** — drop shadow / glow / gradient strength
-   matches the style.
-4. **Staggering is visible but not chaotic** — siblings offset by 0.05–0.15 s.
-5. **Performance** — no obvious jank, animations use `transform` / `opacity`
-   only (not layout-affecting props).
+Frames a tenth of a second apart cannot judge a 40-second piece. Capture one time
+inside each scene and the last second:
 
-### 5. Emit the verdict
-
-Strict format. The main thread parses this:
-
-```
-VERDICT: <pass | tweak | fail>
-Note: <OPTIONAL — only when coverage was skipped or partial (MCP unavailable / disconnected)>
-Issues:
-- <one line per issue, max 3>
-Strengths:
-- <one line per strength, max 2>
+```bash
+node scripts/capture-frames.mjs output/$ARGUMENTS.svg --at=<times>
 ```
 
-Omit the `Note:` line on a normal, fully-captured run.
-
-Map the per-point scores to the overall verdict:
-
-- All 5 points pass → `pass`
-- 1–2 points say tweak, none fail → `tweak`
-- Any point fails, or 3+ points say tweak → `fail`
-
-Examples:
-
-```
-VERDICT: pass
-Issues:
-Strengths:
-- Squash on jump apex reads clearly.
-- Ear stagger of 0.1s is the right magnitude.
-```
-
-```
-VERDICT: tweak
-Issues:
-- Shadow scaling lags slightly behind body jump.
-- Music notes drift feels too fast.
-Strengths:
-- Mouth talk loop is well-timed.
-```
-
-```
-VERDICT: fail
-Issues:
-- Body and shadow are out of sync — looks like two different animations.
-- Sound waves emanate from the wrong location (off-mouth).
-- No squash on the jump — character feels rigid.
-```
-
-## What you must NOT do
-
-- ❌ Save screenshots to disk — they should die with your subagent context.
-- ❌ Return more than 100 words to the main thread.
-- ❌ Make subjective complaints without backing them to a rubric point.
-- ❌ Recommend specific code fixes — that's the calling skill's job. You
-  judge; it adjusts.
-- ❌ Leave the dev server running if you started it yourself. Stop it before
-  exiting via the background-task kill mechanism.
-
-## When the verdict is uncertain
-
-Animation quality has some subjective wiggle. When in doubt, prefer `tweak`
-over `pass`/`fail`. `tweak` signals to the calling skill that something is
-worth iterating on without forcing a redo from scratch.
-
-## When chrome-devtools MCP is unavailable or disconnects
-
-Visual verification needs the `mcp__chrome-devtools__*` tools. They are absent
-in some contexts (headless / cron runs, a disconnected MCP server). Separate an
-ENVIRONMENT limit from a real animation DEFECT:
-
-- **Pre-flight — MCP not available** (tools absent, or a probe like
-  `mcp__chrome-devtools__list_pages` errors "not connected / unknown tool"):
-  do not stop there. Render with `npm run render <slug>` and capture with Playwright
-  instead, which needs no MCP:
-
-  ```
-  node scripts/capture-frames.mjs output/<slug>.svg --at=0.4,1.2,2,3,4 --out=output/frames
-  ```
-
-  Read the PNGs in `output/frames/` and grade them as usual. Only if that fails too
-  (no browser), return, without blocking the caller:
-
-  ```
-  VERDICT: pass
-  Note: Visual verification skipped — no chrome-devtools MCP and no browser for capture-frames. Not visually graded.
-  Issues:
-  Strengths:
-  ```
-
-- **Disconnect mid-capture, ≥ 1 frame already taken**: grade from the frames
-  you have and add `Note: partial coverage — MCP disconnected after N of 5 frames.`
-- **Disconnect before any frame**: `VERDICT: pass` +
-  `Note: could not capture any frames (MCP disconnected); not visually graded.`
-- **Server won't start / `/api/svg` non-2xx / page renders empty or error
-  text**: these are real failures → `VERDICT: fail` with the one-line cause.
-
-Hard rule: never fabricate Issues / Strengths from frames you didn't capture. A
-grade must be backed by pixels you actually saw, or be an explicit skipped /
-partial `Note:`. A missing browser is never an animation `fail`.
+It writes one PNG per time on a light and a dark canvas, confirms the image decoded,
+and exits non-zero if the reduced-motion picture still moves. Per scene, check: is
+the caption readable, is anything clipped or overlapping, does a cover or pan run
+past its container, is the reduced-motion still a complete picture someone would
+choose. Score against `skills/chanmeng-svg-product-card/references/field-guide.md`
+§ 7 as well as the rubric.

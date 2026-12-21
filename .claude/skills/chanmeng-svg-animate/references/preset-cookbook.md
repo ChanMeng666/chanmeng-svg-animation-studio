@@ -131,16 +131,14 @@ return composeSVG({ viewBox, width, height, style: scene.style, defs: scene.defs
 
 Three signs you need to stop and request a primitive (`/chanmeng-svg-add-primitive`):
 
-1. The motion has a verb not in the (now much larger) table above — e.g.,
+1. The motion has a verb not in the table above — e.g.,
    "flicker", "morph", "type out", "follow a path", "wobble jelly".
 2. The geometry isn't covered by the shapes lib — e.g., a heart, a hexagon
    grid, a custom logo silhouette (those need an outlined `<path>`).
 3. The filter quality requires something beyond drop-shadow / inner-depth /
    glow (e.g., displacement, turbulence, color matrix).
 
-(Note: "drift", "shimmer", "ripple", "spin", "orbit", "pulse", "parallax",
-"star", "badge", "panel", "gleam", "gradient wash" and "dot-grid" all EXIST
-now — check the tables above before requesting a primitive.)
+Check the tables above and `docs/lib-api.md` before requesting a primitive.
 
 In all three cases, the cleanest path is to ask the user to add the primitive,
 then come back. Inline primitives violate the protocol and produce a system
@@ -149,8 +147,8 @@ that doesn't compound.
 ## Product cards (a product at work, in one SVG)
 
 Reach for this when the request is a README project card, a product demo, or
-"show what it does". The whole job now lives in the `chanmeng-svg-product-card` skill; its guide is
-`skills/chanmeng-svg-product-card/references/field-guide.md`. This section remains for forking `project-card` inside the studio.
+"show what it does". Use the `chanmeng-svg-product-card` skill; its guide is
+`skills/chanmeng-svg-product-card/references/field-guide.md`. This section is only for forking `project-card` inside the studio.
 
 | Need | Reach for |
 |---|---|

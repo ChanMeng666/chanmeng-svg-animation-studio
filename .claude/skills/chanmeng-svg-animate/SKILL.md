@@ -10,7 +10,7 @@ description: |
   Trigger phrases (use this skill even on subtle variants): "做一个X动画",
   "给我画个会动的Y", "搞一个跳跃/旋转/脉动的Z", "make me an animated X",
   "create a bouncing/spinning/pulsing X", "build a logo that does Y",
-  "design a loader that ...", "I need an SVG mascot for ...", "做一个项目宣传卡片",
+  "design a loader that ...", "I need an SVG mascot for ...",
   "animate this logo's expressions".
   Also use when the user provides a reference image or sketch and asks to
   "animate this" or "make this lively". When the user says they want output
@@ -85,7 +85,7 @@ this subject needs it again.
 ## Step 2 — Read the catalog before composing
 
 Open `lib/presets/index.js` to see what already exists. Look at each
-candidate's `compose()` (~30 lines each) to learn the patterns. Decide one of:
+candidate's `compose()` to learn the patterns. Decide one of:
 
 - **Fork** — closest existing preset is 80%+ right. Copy its file to a new
   slug, adjust params/colors.
@@ -95,7 +95,7 @@ candidate's `compose()` (~30 lines each) to learn the patterns. Decide one of:
   exist. Output a one-line summary plus:
   > "I need a `<primitive-name>` primitive in `lib/primitives/<category>.js`.
   > Please run `/chanmeng-svg-add-primitive <name>`."
-  Do NOT add primitives inline. See `docs/extension-protocol.md` rule 1.
+  Adding it inline would skip its tests and docs; see `docs/extension-protocol.md` rule 1.
 
 For inspiration mapping ("user wants X → reach for Y"), open
 `references/preset-cookbook.md`.
@@ -113,7 +113,7 @@ modern composition path** (it's how the quality bar is reproduced):
   (covers), `heroStrip.js` / `repoHero.js` (banners), `orbitLogo.js` /
   `pulseMonoLogo.js` / `spinBadge.js` (logos/badges), `dotLoader.js` /
   `rippleLoader.js` / `bounceChar.js` (loaders/characters). `chan-cover` is the
-  FROZEN reference — fork `brand-cover` instead.
+  frozen reference (the visual contract, and the owner's live profile cover) — fork `brand-cover` instead.
 
 For why timing / squash / staggering matter, open
 `docs/animation-principles.md`. The 5-point quality checklist there is
@@ -199,9 +199,10 @@ Always re-verify visually after a snapshot update.
 ## Step 6 — Visually verify
 
 Invoke `/chanmeng-svg-verify <slug>` — it runs in an isolated subagent context, opens
-the SVG in chrome-devtools MCP, scores against the 5-point rubric, and
-returns ≤ 100 words. The screenshots and console messages stay in the
-subagent's context so this main thread doesn't drown in image data.
+the SVG in chrome-devtools MCP (or captures frames with Playwright), scores against
+the 5-point rubric, and returns a short verdict block. The screenshots and console
+messages stay in the subagent's context so this main thread doesn't drown in image
+data.
 
 ## Step 7 — Iterate or finalize
 
@@ -209,6 +210,9 @@ If the verdict is `tweak`: adjust params (duration, easing, magnitude,
 stagger), re-render, re-verify. Cap at 3 rounds before pausing to ask the
 user. If `fail`: probably a structural issue — re-read the source primitives
 and reconsider composition rather than tweaking magnitudes.
+
+If `skipped`: nothing was looked at (no browser here). Do not call it verified: say
+so in the report and suggest `node scripts/doctor.mjs`.
 
 If `pass`: record the piece, then report.
 

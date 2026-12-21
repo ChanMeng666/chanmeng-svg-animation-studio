@@ -142,7 +142,7 @@ four skills auto-load. Then just describe what you want:
 |---|---|
 | "make me a bouncing orange mascot" | `/chanmeng-svg-animate` picks `claude-jumping`, forks with new palette |
 | "give me 3 variants of a loader" | `svg-explorer` subagent generates 3 variants in parallel |
-| "is this animation any good?" | `/chanmeng-svg-verify <slug>` returns a ≤100-word verdict |
+| "is this animation any good?" | `/chanmeng-svg-verify <slug>` returns a short verdict |
 | "I need a wobble effect that doesn't exist" | `/chanmeng-svg-animate` flags the gap; you run `/chanmeng-svg-add-primitive motion.createWobble` |
 | "ship this for production" | `/chanmeng-svg-export <slug>` runs SVGO + accessibility, writes to `--out=` |
 | "build me a brand animation kit" | `/ultracode` invokes Dynamic Workflows; orchestrates parallel `/chanmeng-svg-animate` calls |
@@ -161,7 +161,7 @@ for the workflow trigger phrase cheat sheet.
 | Slash command | Purpose | Invocation |
 |---|---|---|
 | `/chanmeng-svg-animate <description>` | Natural language → SVG file | Auto-triggers on any "make / build / animate" request |
-| `/chanmeng-svg-verify <slug>` | Visual verification, ≤100-word verdict | Auto-invoked by `/chanmeng-svg-animate`; can be called directly |
+| `/chanmeng-svg-verify <slug>` | Visual verification, short verdict block | Auto-invoked by `/chanmeng-svg-animate`; can be called directly |
 | `/chanmeng-svg-add-primitive <category>.<name>` | Safe library extension | User-only (`disable-model-invocation: true`) |
 | `/chanmeng-svg-export <slug> [--out=path]` | SVGO + accessibility + ship | Auto-suggested after a passing verdict |
 
@@ -210,7 +210,7 @@ Six engineering disciplines, enforced by skill design and documented in
 3. **Changing a primitive signature requires snapshot resync** — `npm test` is non-negotiable
 4. **Deleting a primitive requires zero callers** — grep first, delete second
 5. **New skills go through the `skill-creator` skill** — hand-written descriptions undertrigger
-6. **CLAUDE.md indexes; `docs/` explains** — keep CLAUDE.md under 200 lines forever
+6. **CLAUDE.md points; `docs/` explains** — CLAUDE.md holds rules and the facts the code does not show; the API lives in `docs/lib-api.md`
 
 ---
 
