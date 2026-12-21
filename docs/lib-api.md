@@ -1,13 +1,14 @@
 # lib API Reference
 
-> Every public function in `lib/`. CLAUDE.md indexes names; this file is the
-> contract. Primitives are added via `/chanmeng-svg-add-primitive`; the data/orchestration
-> modules (`palettes`, `scene`, `easing`, `composer`) are edited directly.
+> Every public function in `lib/`, and the build-time scripts. This file is the
+> API reference; CLAUDE.md points here and does not repeat it. A new or changed
+> public function gets its entry here in the same change. Primitives are added via
+> `/chanmeng-svg-add-primitive`; the data/orchestration modules (`palettes`,
+> `scene`, `easing`, `composer`) are edited directly.
 >
-> 39 primitives (16 motion / 16 shapes / 4 filters / 3 decor), plus the
-> `palettes` (theme system), `scene` (layer composer), `easing`, and `composer`
-> modules. The motion/shapes/decor additions + palettes + scene composer are
-> what make chan-cover-level covers, banners, logos and loaders repeatable.
+> Primitives come in four categories (`motion`, `shapes`, `filters`, `decor`),
+> plus the `palettes` (theme system), `scene` (layer composer), `easing`, and
+> `composer` modules. The source files are the count.
 >
 > The product-card toolkit — `text`, `timeline`, `media` — is documented at the
 > foot of this file. Those three are orchestration modules, edited directly.
@@ -468,11 +469,12 @@ Used by: `gleam-banner` (pathD), `brand-cover` (clipContent = the live `<text>`)
 
 ## composer.*
 
-### `composeSVG({ viewBox, width?, height?, style?, defs?, body?, title?, desc? })`
+### `composeSVG({ viewBox, width?, height?, style?, defs?, body?, title?, desc?, reducedMotion? })`
 
 Assemble a complete SVG document. Inserts XML decl + namespaced root +
 optional `<title>` `<desc>` `<style>` `<defs>` blocks, then the `body`
-verbatim.
+verbatim. `reducedMotion` (default `true`) appends a `prefers-reduced-motion`
+fallback whenever there is a `<style>`.
 
 ### `escapeXml(text)`
 
@@ -640,3 +642,10 @@ Returns `{ defs, body }`. Used by: `film-strip`.
 | `outline-text.mjs --font --text --size [--out --key]` | One display string → one `<path>`. |
 | `film-stills.mjs --in (--at=t1,t2 \| --from --seconds --fps) [--crop=w:h:x:y --size=WxH --q --out]` | Stills or a frame strip out of a video, as a JSON array of JPEG data URIs. Needs ffmpeg. |
 | `capture-frames.mjs <file.svg> --at=1,3,5 [--out --width]` | Captures the SVG through `<img>` at each second on a light and a dark canvas, checks it decoded, and fails if the reduced-motion picture (loaded as a document) is still moving. |
+| `qa-loop.mjs <file.svg>` | Seeks the SVG's clock across one full loop. FAIL: the loop seam snaps. WARN: a nearly blank first frame, a hard cut, a dead stretch. Writes `output/frames/<slug>-sheet.png`, the loop in tiles. |
+| `doctor.mjs [--fix]` | Whether the kit can run here: opentype.js, playwright-core and a browser that starts (ffmpeg optional). `--fix` installs what it can. |
+| `history.mjs recent \| add \| verdict` | What the studio made and the owner's verdict on each, in `docs/history.jsonl`. |
+| `kit/check-card.mjs <file.svg> [--max-kb]` | Static gate (no browser): does the card obey the sandbox GitHub renders `<img>` in. Lives only in `skills/chanmeng-svg-product-card/kit/`. |
+
+`film-stills`, `capture-frames`, `qa-loop` and `doctor` in `scripts/` are shims into the
+skill's `kit/`. Kit exit codes: 0 ok, 1 failure, 2 usage, 3 environment (run `doctor`).

@@ -70,7 +70,7 @@ You are the entry point for SVG animation requests.
 - Run `npm run test:snapshot` (will create or update snapshot)
 
 ## Step 5 — Verify
-- Invoke `/chanmeng-svg-verify <slug>` (runs as subagent, will return ≤100-word verdict)
+- Invoke `/chanmeng-svg-verify <slug>` (runs as subagent, returns a short verdict block)
 - If the verdict flags issues, tweak preset params and loop. Maximum 3
   iterations before asking the user.
 
@@ -119,7 +119,7 @@ The verifier:
 2. Navigates to `/api/svg?preset=<slug>` via chrome-devtools MCP
 3. Captures 5 keyframe screenshots at animation timeline 0/25/50/75/100 %
 4. Scores against `docs/animation-principles.md`'s 5-point rubric
-5. Returns ≤100-word verdict
+5. Returns a short verdict block
 
 ## 3. `/chanmeng-svg-add-primitive <name>` — extend the library
 
@@ -156,8 +156,7 @@ allowed-tools: Read, Write, Edit, Bash(npm test*)
 - Failing to use it = no primitive
 
 ## Step 4 — Document
-- Add an entry to `docs/lib-api.md` (signature + 1-line example)
-- Add the name to CLAUDE.md `lib API index` section
+- Add an entry to `docs/lib-api.md` (signature + 1-line example); CLAUDE.md does not list the API
 
 ## Step 5 — Test
 - Run `npm test` — must pass

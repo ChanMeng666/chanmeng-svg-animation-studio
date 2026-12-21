@@ -45,7 +45,7 @@ output. Snapshot tests are how we catch this.
 1. `grep -r "primitiveName" lib/` → must return zero matches outside the
    primitive's own file
 2. Remove from `lib/primitives/<category>.js`
-3. Remove from `docs/lib-api.md` and CLAUDE.md `lib API index`
+3. Remove from `docs/lib-api.md`
 4. Commit as a single change
 
 ## Rule 5 — New skills go through `skill-creator`
@@ -57,17 +57,18 @@ walks through this conversationally.
 **How to apply**: When you find yourself wanting to create
 `.claude/skills/<new-name>/SKILL.md`, run `/skill-creator` first.
 
-## Rule 6 — CLAUDE.md indexes; detail goes in docs/
+## Rule 6 — CLAUDE.md points; detail goes in docs/
 
 **Why**: CLAUDE.md is in context for every session, every turn. Every line
 recurs as a token cost. Detail belongs where it loads on demand.
 
 **How to apply**:
-- New primitive name → CLAUDE.md `lib API index` (one line)
-- New primitive signature, params, example → `docs/lib-api.md`
+- New primitive (name, signature, params, example) → `docs/lib-api.md`, not
+  CLAUDE.md: the source files are the index
 - New design rationale → `docs/ARCHITECTURE.md` or `docs/research-findings.md`
 - New skill design → `docs/sprint-2-skills.md`
-- CLAUDE.md should stay under 200 lines forever.
+- CLAUDE.md holds only rules (with their reasons) and facts the code does
+  not show.
 
 ## How to know if the protocol is working
 
@@ -75,7 +76,7 @@ Audit, monthly or before any significant release:
 
 - `lib/primitives/` line count grows roughly with preset count (good
   reuse rate)
-- CLAUDE.md `lib API index` matches `docs/lib-api.md` entry list (no drift)
+- Every exported function in `lib/` has an entry in `docs/lib-api.md` (no drift)
 - `npm test` passes on a clean clone (no committed broken snapshots)
 - Every primitive has at least one preset using it (`grep`)
 - No `.claude/skills/<name>/` lacks a `description` with trigger phrases

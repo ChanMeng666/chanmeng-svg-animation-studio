@@ -1,199 +1,57 @@
-# CLAUDE.md — Repository Map & API Index
+# CLAUDE.md
 
-> Always-loaded context for any Claude Code session entering this repo.
-> Keep this file under 200 lines. Detail belongs in `docs/`.
+A composable SVG animation studio: a request becomes a preset in `lib/presets/`,
+built from the primitives in `lib/primitives/`, rendered to `output/` and checked by
+eye. The code is the map; this file holds only what the code does not tell you.
+`/chanmeng-svg-animate` carries the workflow.
 
-## 1. What this repo is
+## Rules, and why
 
-`chanmeng-svg-animation-studio` is a composable SVG animation system. A natural-language
-request from the user becomes a call into `lib/`, which produces a `.svg` file
-that is verified visually via the chrome-devtools MCP, then dropped into
-`output/`. The system grows over time: every new preset can reuse all
-primitives that came before.
+- **Assemble every `<svg>` document with `composeSVG` from `lib/composer.js`.** A
+  hand-written `<svg>` string escapes the snapshot tests and the reduced-motion
+  fallback that `composeSVG` appends.
+- **Grow `lib/primitives/*.js` only through `/chanmeng-svg-add-primitive`.** That path
+  keeps each primitive's conventions, a consuming preset, snapshot coverage and its
+  `docs/lib-api.md` entry in step. The other `lib/` modules (`palettes`, `scene`,
+  `easing`, `composer`, `text`, `timeline`, `media`) are not primitives: edit them
+  directly.
+- **A new preset reuses at least one existing primitive;** if none fits, add the
+  primitive first. Reuse is what makes the library compound.
+- **Run `npm test` after any `lib/` change.** The snapshots are the only regression
+  guard. Run `npm run snapshot:update` only for a change you meant, and look at the
+  affected presets again afterwards.
+- **A new or changed public function goes into `docs/lib-api.md`, not into this
+  file.** `docs/lib-api.md` is the API reference; listing names here only went stale.
+- **No comments in `lib/` code unless the reason is not obvious** (a hidden
+  invariant, a workaround, a performance trick). The names already say what it does.
 
-**Entry points** for users:
-- `/chanmeng-svg-animate "..."` — main skill: natural language → SVG file
-- `/chanmeng-svg-verify <slug>` — visual verification (chrome-devtools MCP, subagent)
-- `/chanmeng-svg-add-primitive <category>.<name>` — extend lib safely
-- `/chanmeng-svg-export <slug> [--out=path]` — SVGO + accessibility + ship
-- `chanmeng-svg-product-card` — a README card showing a product at work. The one skill that installs on its own: `skills/`, published through `.claude-plugin/marketplace.json` and `skills/.claude-plugin/plugin.json`
-- `npm run render <preset>` — render an existing preset to `output/`
-- `npm run dev` — preview grid at http://localhost:3030
+## Facts the code does not show
 
-## 2. Directory map
+- Most pieces end up in a GitHub README as `<img>`, which runs no script and loads no
+  external font. A preview that only works inline gives a false pass:
+  `docs/embedding-animated-svg.md`.
+- `chanmeng-svg-product-card` (under `skills/`) is the one skill that installs on its
+  own; the `.claude/skills/` ones serve this studio only. The plugin root is `skills/`,
+  so the studio's `package.json` is not read as plugin dependencies. Keep the
+  `version` in `.claude-plugin/marketplace.json` and `skills/.claude-plugin/plugin.json`
+  equal to `package.json`.
+- The product-card toolkit lives in `skills/chanmeng-svg-product-card/kit/`.
+  `lib/text.js`, `lib/timeline.js`, `lib/media.js` and the `scripts/` files whose first
+  lines say so are shims into it: change the kit, not the shim.
+- `docs/index.html` is the public page (GitHub Pages from `main` + `/docs`). The
+  README stays one screen; what left it lives in `docs/overview.md`.
+- `docs/history.jsonl` records every piece and the owner's verdict on it, written
+  through `scripts/history.mjs`.
 
-| Path | Purpose |
-|---|---|
-| `lib/` | Deterministic code. Single source of truth. Skills call this; never duplicate. |
-| `lib/primitives/{shapes,motion,filters,decor}.js` | Reusable building blocks. Add via `/chanmeng-svg-add-primitive`, never by hand. |
-| `lib/presets/*.js` | Named animation templates (e.g. `claude-jumping`). Each composes primitives. |
-| `lib/composer.js` | The only allowed way to assemble a final `<svg>` string. |
-| `lib/scene.js` | Layer/scene composer (sits BELOW composeSVG). Handles the static-vs-animated transform nesting. NOT a primitive — edit directly. |
-| `lib/palettes.js` | Curated named palettes (theme system). NOT a primitive — edit directly. |
-| `lib/text.js` · `lib/timeline.js` · `lib/media.js` | Shims for the product-card toolkit, which lives in `skills/chanmeng-svg-product-card/kit/`. Edit it there. |
-| `skills/chanmeng-svg-product-card/` | The installable skill: `SKILL.md`, `references/`, `kit/` (the toolkit, copied into a project by `scripts/init-kit.mjs`). |
-| `.claude-plugin/marketplace.json` · `skills/.claude-plugin/plugin.json` | The marketplace and the plugin. The plugin root is `skills/`, so the studio's own `package.json` is not treated as plugin dependencies. Keep `version` equal to `package.json`. |
-| `lib/easing.js` | Named easing curves for both CSS and SMIL. |
-| `docs/` | Permanent design memory. Open on demand. `index.html` is the public page (GitHub Pages, `main` + `/docs`); `overview.md` holds what left the README, which stays one screen; `history.jsonl` is every piece made and the user's verdict on it (`scripts/history.mjs`). |
-| `playground/` | Next.js preview server. `/api/svg?preset=NAME` returns SVG. |
-| `output/` | Final `.svg` artifacts (gitignored). |
-| `ref/` | User-provided reference material (sketches, videos, sample SVGs). |
-| `tests/snapshot/` | Vitest snapshots of every preset's output. Guards against regressions. |
-| `tests/visual/` | (optional) Playwright pixel diffs. |
-| `.claude/skills/` | Project-level skills: `chanmeng-svg-animate`, `chanmeng-svg-verify`, `chanmeng-svg-add-primitive`, `chanmeng-svg-export`. |
-| `.claude/agents/` | Project-level subagents: `svg-verifier`, `lib-extender`, `svg-explorer`. |
-| `agent-sdk-wrapper/` | Sprint 4 scaffolding for productizing as an Agent SDK package. Inactive by default; see its README. |
+## Where to look
 
-## 3. lib API index
-
-> Names only. Full signatures live in `docs/lib-api.md`. Open that file when
-> composing a preset or extending a primitive.
-
-**`lib/primitives/motion.js`** — animation kinematics (21; 44 primitives across the four files)
-- `createJump` — squash-and-stretch jump with synced shadow hook
-- `createBob` — gentle vertical idle loop
-- `createTalk` — mouth open/close via Y-scale
-- `createWaveArm` — symmetric arm wave (left/right)
-- `createEarBounce` — vertical scale bounce, supports stagger delay
-- `createShadowScale` — ground shadow synced to `createJump` (extreme)
-- `createShadowPulse` — gentler shadow scale synced to `createBob`
-- `createSoundWaveExpand` — outward scale with fadeout for arcs
-- `createFloatingNote` — drift + rotate + fade for music notes
-- `createVoiceRing` — gentle scale-and-opacity pulse around voice source
-- `createRevealUp` — one-shot fade + slide-up entrance (staggerable, holds)
-- `createBlink` — occasional eye-blink via brief Y-scale slit
-- `createShimmer` — slow opacity shimmer for a single restrained accent
-- `createDrift` — continuous in-place float (bob + optional rotate wobble)
-- `createSweep` — periodic horizontal gleam sweep (holds off-screen, then crosses)
-- `createSpin` — continuous rotation around self (loaders/badges/gears)
-- `createPulse` — gentle scale "breathing" loop (logos/idle marks)
-- `createRipple` — expanding-and-fading ring (sonar/ripple); generalises soundWaveExpand
-- `createOrbit` — orbital sweep around self, element stays upright
-- `createParallaxDrift` — slow one-axis layer drift for scene depth
-- `createParticleStagger` — seeded-deterministic field of N drifting accents → `{items, css}`
-
-**`lib/primitives/shapes.js`** — reusable geometry (16)
-- `createGroundShadow` — `<ellipse>` shadow with class hook
-- `createPixelCharacter` — Claude-style pixel-art body group
-- `createCodexCharacter` — Codex-style cloud body group (pose: jumping/speaking)
-- `createCloudClipPath` — 7-circle cloud silhouette as `<clipPath>`
-- `createGradientStops` — `<stop>` list helper
-- `createLinearGradient` — full `<linearGradient>` factory
-- `createRadialGradient` — full `<radialGradient>` factory
-- `createMusicalNote` — eighth / quarter / double-eighth note
-- `createSoundWaveArc` — quadratic-bezier arc for sound waves
-- `createSoundWaveArcRaw` — arc with caller-provided `d` (for parity)
-- `createCharacterMouth` — mouth rect with class hook
-- `createAccentSquare` — one brand pixel-square accent
-- `createBadgeShape` — rounded-rect / pill badge container
-- `createStar` — N-point star / sparkle `<polygon>`
-- `createBurst` — 4-point diamond-spike sparkle `<polygon>`
-- `createPanel` — decorative card/panel, optional dashed stroke
-
-**`lib/primitives/filters.js`** — SVG filter factories (4)
-- `createDropShadow` — `feDropShadow` outer shadow
-- `createInnerDepth` — inner shadow via blur+offset+flood+composite
-- `createSoftGlow` — outer glow for sound waves
-- `createNoteGlow` — softer wider glow for music notes
-
-**`lib/primitives/decor.js`** — composite backdrops, return `{defs, body}` (3)
-- `createDotGridBackground` — low-opacity dotted `<pattern>` over a rect
-- `createGradientWash` — full-canvas gradient fill (optional SMIL `animate`)
-- `createTextGleamClip` — clipPath (path OR `clipContent`) + swept gleam rect
-
-**`lib/easing.js`**
-- `cssEasing` — named CSS cubic-bezier strings (+ `elastic`/`anticipate`/`bouncyCubic`)
-- `smilSplines` — named SMIL keySplines strings (overshoot curves are CSS-only)
-
-**`lib/palettes.js`** — theme system (8 palettes: caldera, mono, midnight, sunset, nature, neon, pastel, ocean)
-- `getPalette(name?)` — frozen `{bg,bgAlt,ink,muted,accents[],line,dark}`; throws on unknown
-- `listPalettes()` — `[{name,category,label,dark}]` for the playground switcher
-
-**`lib/scene.js`** — layer composer (sits below composeSVG)
-- `composeScene({layers, defs, style})` — assemble ordered layers → `{body, defs, style}`; auto-nests static `transform` + animated `className` (Gotcha 2)
-- `layer(content, {transform, className, clip, filter, opacity, defs})` — layer descriptor
-
-**`lib/text.js`** — text that survives `<img>` at any length
-- `createGlyphSet(fonts)` → `{ text, measure, wrap, outlineTextElements, defs, glyphCount }`; each glyph stored once, placed with `<use>`
-
-**`lib/timeline.js`** — a schedule on one loop; the finished frame is the base state
-- `createTimeline({duration})` → `{ on, span, until, keyframes, shift, cover, sequence, pct, css }`
-
-**`lib/media.js`** — pictures carried inside the file
-- `dataUri(fileOrBuffer, mime?)` · `filmStrip({frames,…,timeline})` · `crossfade({stills,at,…,timeline})` → `{defs, body}`
-
-**`lib/composer.js`**
-- `composeSVG({viewBox, width, height, style, defs, body, reducedMotion=true})` — assemble final SVG; `reducedMotion` (default on) auto-appends the `prefers-reduced-motion` fallback when there's a `<style>`
-- `escapeXml(text)` — XML entity escape
-
-**`scripts/`** (build-time helpers)
-- `outline-text.mjs --font --text --size [--out --key]` — ONE display string → one `<path>` (longer text: `lib/text.js`)
-- `film-stills.mjs --in --at|--from --seconds --fps [--crop --size --q]` — video → JPEG data URIs for `lib/media.js`
-- `capture-frames.mjs <file.svg> --at=…` — timed `<img>` captures on both canvases + the reduced-motion check; `qa-loop.mjs <file.svg>` — the whole loop measured (seam FAIL; blank first frame / cut / dead stretch WARN) + a contact sheet
-- `doctor.mjs [--fix]` — can the kit run here; `history.mjs recent|add|verdict` — what was made and what the user thought
-- `film-stills`, `capture-frames`, `qa-loop`, `doctor` are shims into the skill's `kit/`; `kit/check-card.mjs` is the static `<img>` sandbox gate. Kit exit codes: 0 ok, 1 failure, 2 usage, 3 environment
-
-## 4. Workflow (the natural-language loop)
-
-```
-User: "做一个会跳的橙色机器人"
-  │
-  ├─► /chanmeng-svg-animate skill loads
-  ├─► reads ref/ for any user-provided reference
-  ├─► picks the closest existing preset OR composes from primitives
-  ├─► writes output/<slug>.svg via lib/composer.js
-  ├─► /chanmeng-svg-verify (fork subagent) opens the SVG in chrome-devtools MCP,
-  │    captures 5 keyframes, scores against the 5-point checklist
-  ├─► if not OK: tweaks params, re-renders (up to 3 iterations)
-  └─► returns final path + a 1-line summary
-```
-
-For multi-asset jobs ("a full brand animation kit"), the user runs
-`/ultracode` to invoke Dynamic Workflows (see `docs/sprint-4-workflows.md`).
-
-Skills and subagents: `/chanmeng-svg-animate` renders; `/chanmeng-svg-verify` (svg-verifier) scores it;
-`/chanmeng-svg-add-primitive` (lib-extender) grows `lib/primitives/`; `/chanmeng-svg-export` ships.
-Multi-asset jobs: `docs/sprint-4-workflows.md`.
-
-## 5. Critical rules
-
-1. **SVG generation goes through `lib/composer.js`.** Never `template literal` a
-   `<svg>` string in a skill or subagent — duplication erodes the snapshot
-   guarantee.
-
-2. **New primitives go through `/chanmeng-svg-add-primitive`.** Never hand-edit
-   `lib/primitives/*.js` (motion/shapes/filters/decor) directly. The skill
-   enforces JSDoc + a consuming preset + snapshot pass. `lib/palettes.js`,
-   `lib/scene.js`, `lib/easing.js`, `lib/text.js`, `lib/timeline.js`, `lib/media.js`
-   are NOT primitives — edit them directly.
-
-3. **Snapshot tests gate every `lib/` change.** Run `npm test` after edits.
-   If a snapshot legitimately needs to change, run `npm run snapshot:update`
-   and visually re-verify the affected preset.
-
-4. **Adding a preset must reuse ≥ 1 existing primitive.** If nothing fits, add
-   the primitive first via rule 2. Reuse is what makes the system compound.
-
-5. **CLAUDE.md (this file) lists names, not details.** Detailed API signatures
-   live in `docs/lib-api.md`. Detailed design rationale lives in
-   `docs/ARCHITECTURE.md`. Keep this file under 200 lines.
-
-6. **Don't add comments to lib code.** Code uses descriptive names already.
-   Only annotate when the reason is non-obvious (a hidden invariant, a
-   workaround, a perf trick).
-
-## 6. When you're stuck
-
-- Architecture / design question → `docs/ARCHITECTURE.md`
-- Why a design choice was made → `docs/research-findings.md`
-- How to use a specific primitive → `docs/lib-api.md`
-- How to compose a cover / banner / logo / loader at quality → `.claude/skills/chanmeng-svg-animate/references/preset-cookbook.md` (palettes + `composeScene` + which preset to fork); what good looks like → `taste.md` and `case-cards.md` beside it
-- What an existing preset does → read its `lib/presets/*.js` (~30 lines each)
-- How to design a new skill → `docs/sprint-2-skills.md`
-- How to design a new subagent → `docs/sprint-3-subagents.md`
-- How to add a primitive safely → `docs/extension-protocol.md`
-- Animation feels off → `docs/animation-principles.md`
-- A card showing a product at work (README project card, product demo) → the `chanmeng-svg-product-card` skill; guide `skills/chanmeng-svg-product-card/references/field-guide.md`
-- A logo that changes expression on a long loop, on frozen geometry → `docs/animating-a-mark.md`
-- SVG broken once embedded on GitHub / in a README (`<img>`) → `docs/embedding-animated-svg.md` (fonts→outline, transform-attr vs CSS-transform, reduced-motion, SVGO hazards)
-- What shipped, when, and why → `CHANGELOG.md`
+- API signatures and options, scripts and their exit codes → `docs/lib-api.md`
+- Why the system is shaped this way → `docs/ARCHITECTURE.md`, `docs/research-findings.md`
+- Adding a primitive safely → `docs/extension-protocol.md`
+- Motion that feels off; the 5-point rubric → `docs/animation-principles.md`
+- Covers, banners, logos, loaders at quality → `.claude/skills/chanmeng-svg-animate/references/`
+  (`preset-cookbook.md`, `taste.md`, `case-cards.md`)
+- A logo that changes expression on frozen geometry → `docs/animating-a-mark.md`
+- A README card showing a product at work → the `chanmeng-svg-product-card` skill
+- Several assets at once → `docs/sprint-4-workflows.md`
+- What shipped, when and why → `CHANGELOG.md`

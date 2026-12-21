@@ -66,13 +66,14 @@ tools: Bash(npm run dev*), mcp__chrome-devtools__*
 - Preset slug
 - (optional) baseline SVG path for visual comparison
 
-**Output contract** (≤ 100 words):
+**Output contract** (the verdict block; `.claude/agents/svg-verifier.md` is current):
 ```
-VERDICT: pass | tweak | fail
+VERDICT: pass | tweak | fail | skipped
+Note: <only when coverage was partial or missing>
 Issues:
-- <one line per issue, max 3>
+- <one line per issue that affects the verdict>
 Strengths:
-- <one line per strength, max 2>
+- <one line per strength worth keeping>
 ```
 
 **Body** outline:
@@ -118,7 +119,7 @@ Docs: <updated paths>
 4. Run `npm test`
 5. If snapshot changed, prompt the main thread for approval before
    `npm run snapshot:update`
-6. Append entry to `docs/lib-api.md` and the CLAUDE.md `lib API index`
+6. Append entry to `docs/lib-api.md`
 
 ## How subagents talk to skills
 
@@ -129,7 +130,7 @@ Main thread
   │   ├─ composes preset
   │   ├─ calls /chanmeng-svg-verify (skill with context:fork)
   │   │   └─ runs `svg-verifier` agent
-  │   │       └─ returns ≤100-word verdict to skill
+  │   │       └─ returns the verdict block to skill
   │   └─ skill returns to user
   │
   └─ /chanmeng-svg-add-primitive skill (manually invoked)

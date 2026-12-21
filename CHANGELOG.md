@@ -5,6 +5,27 @@ Versioning: [SemVer](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- `CLAUDE.md` holds only rules with their reasons and the facts the code does not
+  show (13.1 KB → 3.4 KB). The directory map and the lib API index are gone: the
+  source files are the map, and `docs/lib-api.md` is the API reference. A new
+  primitive now updates `docs/lib-api.md` only, so the file no longer outgrows its
+  own 200-line cap with every addition.
+- `docs/lib-api.md` gains `composeSVG`'s `reducedMotion` option and the
+  `qa-loop`, `doctor`, `history` and `check-card` scripts with the kit's exit codes,
+  which only the old CLAUDE.md index listed.
+- The verify skill holds the steps and the `svg-verifier` agent holds the rubric,
+  the verdict block and the boundaries, so the two no longer disagree. With no
+  chrome-devtools MCP the agent now captures frames with Playwright, as the skill
+  said, and when nothing could be seen it returns `VERDICT: skipped` instead of an
+  ungraded `pass`. The agent runs on `opus`. The 100-word cap and the issue and
+  strength limits are gone; the verdict block keeps answers short.
+- The add-primitive skill holds the steps and the `lib-extender` agent the
+  conventions, the files it may change and its report. Both know the `decor`
+  category and its `{ defs, body }` shape, and neither edits CLAUDE.md any more.
+- `svg-explorer` names variant files in camelCase, as every preset is. The animate
+  skill no longer claims the product-card trigger phrase, and handles `skipped`.
+
 ## [0.3.0] - 2026-11-27
 
 ### Theme: measure the loop, and remember what the user thought

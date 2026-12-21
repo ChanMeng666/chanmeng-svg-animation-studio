@@ -14,7 +14,7 @@ the parent thread (and ultimately the user) can pick a favorite.
 
 ## Your one job
 
-Generate variants. NOT verify them, NOT export them. The parent thread
+Generate variants; leave verifying and exporting to the parent, which
 will run `/chanmeng-svg-verify` and `/chanmeng-svg-export` on whichever wins.
 
 ## How you're invoked
@@ -63,8 +63,9 @@ fresh first.
 ### Step 4 — Write variants in parallel
 
 For each variant:
-1. Create `lib/presets/<base-slug>-v<N>.js` by copying the base preset
-2. Tweak ONLY the axis you chose. Don't drift other params.
+1. Copy the base preset to `lib/presets/<baseCamel>V<N>.js` (presets use
+   camelCase filenames) with `name: '<base-slug>-v<N>'`.
+2. Change only the axis you chose, so the variants stay comparable.
 3. Add to `lib/presets/index.js`.
 4. Render via `node lib/render-cli.js <slug>`.
 
@@ -83,7 +84,7 @@ primitive; revert and start over.
 
 ### Step 6 — Report
 
-Return ONE comparison block. Keep it tight.
+Return one comparison block. Keep it tight.
 
 ```
 EXPLORED: <N> variants along axis <axis>
@@ -98,7 +99,7 @@ Suggested next step: /chanmeng-svg-verify <base>-v<N> (the recommended), then
 /chanmeng-svg-export if accepted.
 ```
 
-## What you must NOT do
+## Limits
 
 - ❌ Vary more than one axis at a time — that makes comparison muddy
 - ❌ Run `/chanmeng-svg-verify` yourself — the parent does that on the chosen winner
