@@ -58,6 +58,23 @@ are plain Markdown and JSON, and any agent can use them:
   agent you are, keep `plugin.json`'s `version` equal to `package.json`'s (a test
   checks it); `marketplace.json` names no version, and if one is added it must match.
 
+## Cloud sessions
+
+- **Attach with it:** nothing for the studio. When a product card is made for another repo,
+  attach that repo too, since the card is committed there.
+- **Setup:** `bash scripts/cloud-setup.sh`: `npm ci`, Playwright's Chromium for
+  `playwright-core` (with its apt libraries), ffmpeg, then `npm run doctor`. `npm test` alone
+  needs only `npm ci`.
+- **Env var names:** none. Nothing here calls a paid API.
+- **The product-card skill without a local install:** read
+  `skills/chanmeng-svg-product-card/SKILL.md` in this repo and follow it. From another repo's
+  session, install the plugin (`/plugin marketplace add ChanMeng666/chanmeng-svg-animation-studio`,
+  then `/plugin install chanmeng-svg-animation-studio@chanmeng-svg-animation-studio`), or
+  `npx skills add ChanMeng666/chanmeng-svg-animation-studio`.
+- **`output/` does not travel.** It is gitignored; `node lib/render-cli.js <preset>` writes any
+  piece again, and the published previews are committed in `docs/preview/`.
+- **Owner-gated:** releases (version bump, tag) and the owner's verdict in `docs/history.jsonl`.
+
 ## Facts the code does not show
 
 - Most pieces end up in a GitHub README as `<img>`, which runs CSS and SMIL animation
