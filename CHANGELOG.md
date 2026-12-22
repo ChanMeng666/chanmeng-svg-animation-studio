@@ -5,6 +5,14 @@ Versioning: [SemVer](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `scripts/cloud-setup.sh` prepares a cloud session (Ubuntu): `npm ci`, Playwright's Chromium,
+  ffmpeg, then the doctor. AGENTS.md gains a "Cloud sessions" section.
+
+### Changed
+- Docs and preset comments no longer point at files on the author's machine (local plan files,
+  the seed SVG folder); those were never in the repo.
+
 ## [0.3.1] - 2026-12-22
 
 ### Theme: any agent can work here, and "not verified" is never a pass

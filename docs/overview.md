@@ -238,9 +238,8 @@ This repo synthesizes patterns from three studied source projects:
 - **css-tower-defense** — the 240-name semantic keyframe vocabulary and
   per-domain LESS organization that proved naming discipline scales to
   complex animation systems.
-- A set of 5 hand-written seed SVGs (preserved unmodified at
-  `D:\github_repository\svg-animation\` on the author's machine, copied
-  into `ref/lottie-import-example.svg` for the Lottie pipeline reference)
+- A set of 5 hand-written seed SVGs (not kept in this repo or anywhere
+  else; their renders are in `docs/preview/`)
   that supplied the reverse-engineered motion vocabulary.
 
 See [`docs/research-findings.md`](./research-findings.md) for the full

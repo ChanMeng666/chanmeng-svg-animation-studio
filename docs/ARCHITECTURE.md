@@ -1,8 +1,7 @@
 # Architecture — The Six-Layer Onion
 
-> Why this repo is structured the way it is. The plan is in
-> `~/.claude/plans/svg-svg-svg-svg-reactive-thompson.md`; this document is the
-> stable design rationale.
+> Why this repo is structured the way it is. The original plans were local
+> planning files that are not kept; this document is the stable design rationale.
 
 ## TL;DR
 
@@ -168,5 +167,5 @@ palette-driven successor future sessions fork.
 
 - `docs/research-findings.md` — full survey of source projects and Claude Code
   capability map (2026-06)
-- Approved plan: `~/.claude/plans/svg-svg-svg-svg-reactive-thompson.md`
-- Approved plan (theme/scene overhaul): `~/.claude/plans/claude-code-skill-svg-d-github-reposito-fuzzy-bengio.md`
+- The approved plans (first build; theme/scene overhaul) were local planning
+  files and are not kept; `CHANGELOG.md` records what shipped.
